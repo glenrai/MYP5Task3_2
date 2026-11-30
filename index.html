@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYP eAssessment Practice: Task 3 (Feed) Charity Appeal and Recruitment Campaign</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #333;
+    background: linear-gradient(135deg, #3f7fb5 0%, #4fa6d3 100%);
+    min-height: 100vh;
+    padding: 32px 16px 60px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .intro { color: #fff; margin-bottom: 22px; }
+  .intro h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  .intro p { margin: 0; font-size: 16px; opacity: .95; }
+
+  .steps {
+    background: #fff; border-radius: 6px; padding: 18px 26px 20px; margin-bottom: 22px;
+    font-size: 15.5px; line-height: 1.55; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  .steps h2 { margin: 0 0 8px; font-size: 18px; color: #2b4f86; }
+  .steps ol { margin: 0 0 10px; padding-left: 22px; }
+  .steps li { margin-bottom: 3px; }
+  .warn { margin: 6px 0 14px; padding: 8px 12px; background: #fff4e5; border-left: 4px solid #e08a00; font-size: 14.5px; }
+  .namebox { font-weight: 700; color: #2b4f86; }
+  .namebox input { margin-left: 8px; padding: 8px 10px; font-size: 15px; width: 300px; max-width: 100%; border: 1px solid #aaa; border-radius: 4px; }
+  .namebox input.missing { border-color: #b3261e; background: #fdecea; }
+
+  .timerbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #1f3f6e; color: #fff; padding: 10px 18px; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.25);
+  }
+  .timerbar .tlabel { font-weight: 700; }
+  .timerbar .timer { font-size: 22px; margin-left: 4px; }
+  .timerbar .timer.low { color: #ffb4a9; }
+  .timerbar button { border: 1px solid #fff; background: #fff; color: #1f3f6e; padding: 6px 13px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .timerbar button.ghost { background: transparent; color: #fff; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    border: none; cursor: pointer; padding: 12px 20px; font-size: 15px; font-weight: 600;
+    background: rgba(255,255,255,.35); color: #fff; border-radius: 6px 6px 0 0;
+  }
+  .tab.active { background: #e9e9e9; color: #333; }
+
+  .panel { background: #c9c9c9; border-radius: 0 6px 6px 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: none; padding-bottom: 2px; }
+  .panel.active { display: block; }
+  .bar {
+    position: relative; background: linear-gradient(#f1f1f1, #e2e2e2);
+    border-bottom: 1px solid #bbb; padding: 16px 20px 16px 84px; font-size: 19px;
+  }
+  .bar .dot {
+    position: absolute; left: 22px; top: -8px; width: 46px; height: 46px; border-radius: 4px;
+    background: #4a7fc0; box-shadow: 2px 2px 3px rgba(0,0,0,.3);
+  }
+  .bar .dot::after {
+    content: ""; position: absolute; left: 4px; top: 3px; width: 34px; height: 34px;
+    border-radius: 50%; background: #fff; border: 2px solid #333;
+  }
+  .bar .x {
+    position: absolute; right: 14px; top: 10px; width: 32px; height: 32px; background: #ccc;
+    border: 1px solid #999; font-weight: 800; text-align: center; line-height: 30px; font-size: 18px;
+  }
+  .sheet { background: #fff; margin: 0 14px 14px; padding: 26px 34px 28px; font-size: 19px; line-height: 1.55; }
+  .sheet ul { margin: 14px 0 22px; padding-left: 40px; }
+  .sheet li { margin-bottom: 4px; }
+  .create { color: #3a6db5; font-weight: 700; }
+  .words { margin-top: 10px; }
+
+  .box { background: #fff; margin: 0 14px 14px; padding: 18px 24px 20px; font-size: 15.5px; line-height: 1.5; }
+  .box h3 { margin: 0 0 4px; font-size: 18px; color: #2b4f86; }
+  .box .sub { margin: 0 0 12px; color: #555; font-size: 14.5px; }
+  .conv { width: 100%; border-collapse: collapse; }
+  .conv th { text-align: left; background: #eef3fa; color: #2b4f86; padding: 8px 10px; font-size: 14px; }
+  .conv td { vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #dde3ec; }
+  .conv td:first-child { width: 150px; font-weight: 700; color: #2b4f86; }
+  .conv td:last-child { color: #444; }
+
+  .match { display: block; }
+  .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .mgrid .mrow { margin-bottom: 0; }
+  .mhead { font-weight: 700; color: #2b4f86; background: #eef3fa; padding: 8px 10px; font-size: 14px; margin-bottom: 8px; }
+  .mrow { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #dde3ec; border-radius: 4px; margin-bottom: 8px; transition: background .2s; }
+  .mnum { color: #888; font-size: 13px; width: 16px; }
+  .mconv { flex: 1; font-weight: 700; color: #2b4f86; }
+  .mrow select { font-size: 15px; padding: 5px 8px; border: 1px solid #999; border-radius: 4px; min-width: 62px; }
+  .mark { width: 20px; font-weight: 800; font-size: 18px; text-align: center; }
+  .mrow.ok { background: #e8f5e9; border-color: #66bb6a; } .mrow.ok .mark { color: #2e7d32; }
+  .mrow.bad { background: #fdecea; border-color: #e57373; } .mrow.bad .mark { color: #b3261e; }
+  .mdef { display: flex; gap: 10px; padding: 9px 10px; border: 1px solid #dde3ec; border-radius: 4px; margin-bottom: 8px; }
+  .mlet { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #3a6db5; color: #fff; font-weight: 700; text-align: center; line-height: 26px; font-size: 14px; }
+  .mtools { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .mtools button { border: 1px solid #3a6db5; background: #3a6db5; color: #fff; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .mtools button.ghost { background: #fff; color: #3a6db5; }
+  .mscore { font-weight: 700; margin-left: 6px; }
+  .mscore.good { color: #2e7d32; } .mscore.tryagain { color: #b3261e; }
+  .feedapply { margin-top: 16px; }
+  .feedapply h4 { margin: 0 0 8px; color: #5a3d8a; font-size: 16px; }
+  .reg { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+  .reg b { color: #2b4f86; }
+
+  .tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 15px; }
+  .tools button {
+    border: 1px solid #3a6db5; background: #3a6db5; color: #fff; padding: 7px 14px;
+    border-radius: 4px; cursor: pointer; font-size: 14px;
+  }
+  .tools button.ghost { background: #fff; color: #3a6db5; }
+  .tools button.pdf { background: #2e7d32; border-color: #2e7d32; }
+  .timer { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .timer.low { color: #b3261e; }
+
+  .stage { border: 1px solid #dde3ec; border-left: 5px solid #3a6db5; border-radius: 4px; padding: 14px 16px; margin-top: 14px; }
+  .stage h4 { margin: 0 0 6px; font-size: 16px; color: #2b4f86; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .stage h4 span { font-weight: 400; color: #666; font-size: 14px; }
+  .stage .tags { margin: 0 0 6px; }
+  .tag { display: inline-block; background: #eef3fa; color: #2b4f86; border-radius: 10px; padding: 1px 9px; font-size: 12.5px; margin: 0 4px 4px 0; font-weight: 600; }
+  .stage .do { margin: 0 0 6px; }
+  .stage .feed { margin: 0 0 6px; color: #5a3d8a; }
+  .stage .starters { margin: 0 0 8px; font-size: 14px; color: #555; }
+  .stage .starters em { color: #333; }
+  .stage textarea {
+    width: 100%; min-height: 110px; resize: vertical; font: 15.5px/1.6 "Helvetica Neue", Arial, sans-serif;
+    padding: 10px 12px; border: 1px solid #bbb; border-radius: 4px;
+  }
+  .stage .wc { font-size: 13px; color: #666; margin-top: 4px; text-align: right; }
+  .total { margin-top: 14px; font-weight: 700; }
+
+  .check label { display: block; margin: 4px 0; cursor: pointer; }
+  .check input { margin-right: 8px; transform: scale(1.15); }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .intro, .steps, .tabs, .tools, .timerbar, .stage textarea, .stage .wc, .total, .x { display: none; }
+    .panel { display: block !important; box-shadow: none; background: #fff; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <h1>MYP eAssessment Practice: Task 3</h1>
+    <p>Anchor text: <em>Feed</em> by M. T. Anderson. Two text types: a <strong>charity appeal</strong> and a <strong>recruitment campaign</strong>. You will complete <strong>one task today (Monday 30 November)</strong> and <strong>the other task tomorrow (Tuesday 1 December)</strong>.</p>
+  </div>
+
+  <div class="steps">
+    <h2>Instructions</h2>
+    <ol>
+      <li>Type your <strong>full name</strong> in the box below.</li>
+      <li>Read both tasks using the tabs. Choose <strong>one task to complete today (Monday 30 November)</strong>. You will complete <strong>the other task tomorrow (Tuesday 1 December)</strong>, following the same steps.</li>
+      <li>Complete the <strong>Conventions</strong> matching activity for your text type and click <strong>Check my answers</strong>. Then read the <strong>Context and register</strong> box.</li>
+      <li>Click <strong>Start timer</strong> in the blue bar at the top of your task. The timer stays at the top of the screen while you scroll. Work through the <strong>Guided writing</strong> stages in order, writing in each box. Use the prompts and sentence starters to help you, but write in your own words. Aim for <strong>approximately 350 words</strong> in total. You have <strong>45 minutes</strong>: about 5 minutes to plan, 35 minutes to write and 5 minutes to check.</li>
+      <li>When you finish, tick the <strong>Conventions checklist</strong> honestly. Go back and add anything you missed.</li>
+      <li>Click <strong>Download as PDF</strong>. The file saves to your Downloads folder, named with your name and the task.</li>
+      <li>Open the assignment on <strong>Toddle</strong>, click <strong>Add / Upload</strong>, choose the PDF from your Downloads folder, and <strong>Submit</strong>.</li>
+    </ol>
+    <p class="warn">Important: your writing is saved in this browser only as a backup. Always download your PDF and upload it to Toddle before you close the tab. Upload one PDF today (Monday 30 November) and one PDF tomorrow (Tuesday 1 December).</p>
+    <label class="namebox">Full name: <input type="text" id="student-name" placeholder="First name Last name"></label>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var TASKS = {
+  a: {
+    tab: 'Task A: Charity appeal',
+    type: 'Charity appeal',
+    context: 'Fairness and development',
+    prompt: 'You live in the world of M. T. Anderson’s <em>Feed</em>. A new charity has been set up to help teenagers whose feeds have malfunctioned and who cannot afford to have them repaired. <span class="create">Create</span> the text for a charity appeal persuading readers to donate to this charity.',
+    conventions: [
+      ['Persuasive', 'Aims to prompt action (donating money or time) and to raise awareness of a social problem.', 'Your reader must finish the appeal ready to donate, and newly aware that repairs depend on wealth.'],
+      ['Pathos', 'More emotional than an ordinary advertisement. Appeals to anger, pity, guilt or sympathy.', 'Make readers feel the injustice of a teenager left behind because a corporation judged her not worth saving.'],
+      ['Hard-hitting', 'Uses shock tactics, often visual, to spur action.', 'Your image and headline have to cut through the constant noise of everyone’s feed.'],
+      ['Credibility', 'Must seem trustworthy, often through facts and statistics that show real impact.', 'Invent believable figures from the novel’s world and show exactly where the money goes.'],
+      ['Metonymy', 'One individual represents everyone who would benefit.', 'Tell the story of one teenager (like Violet) so that she stands for all of them.'],
+      ['Direct address', 'Uses “you” (or direct eye contact in the image) to connect with the reader.', 'Speak to the reader personally and make them responsible for what happens next.']
+    ],
+    register: [
+      ['Audience', 'Adults and families in the feed world who can afford to give, but who are distracted by endless advertising and may not want to think about people less fortunate than themselves.'],
+      ['Purpose', 'To raise awareness and persuade readers to donate.'],
+      ['Register', 'Serious, sincere and emotive, in standard English. A charity must sound trustworthy, so avoid feed slang in your own voice. You may quote the teenager whose story you tell in her own words.'],
+      ['Format', 'The exam assesses your written text. Describe your image briefly in square brackets, then write the copy: headline, body, call to action and the charity’s name and slogan.']
+    ],
+    stages: [
+      { title: 'Image and headline', words: '20', tags: ['Hard-hitting', 'Pathos'],
+        do: 'Describe your image in square brackets. Then write a short, hard-hitting headline that makes the reader stop.',
+        feed: 'What single image would shock someone who sees a thousand adverts a day?',
+        starters: ['[Image: a teenage girl sitting alone in a hospital corridor while ...]', 'Her feed went silent. Nobody came.'] },
+      { title: 'One person’s story', words: '80', tags: ['Metonymy', 'Pathos'],
+        do: 'Introduce one teenager by name. Show what happened to her feed and how the company responded. Use concrete details.',
+        feed: 'Think about the hack on the Moon, the malfunction and the company’s refusal to help. How does losing the feed change a teenager’s life in this world?',
+        starters: ['Meet ___. Six months ago, ...', 'When ___’s feed began to fail, she ...'] },
+      { title: 'The bigger problem', words: '80', tags: ['Credibility', 'Persuasive'],
+        do: 'Widen the focus from one person to many. Use facts and statistics to show how serious and widespread the problem is.',
+        feed: 'Who decides whose feed is worth repairing? What does this say about fairness in a world run by corporations?',
+        starters: ['___ is one of thousands.', 'Every month, ___ teenagers are refused ...', 'Repair companies judge each person by ...'] },
+      { title: 'What your donation does', words: '70', tags: ['Credibility', 'Direct address'],
+        do: 'Show exactly how money helps. Give specific amounts and specific results, so the reader trusts the charity.',
+        feed: 'What could the charity pay for? Repairs, medical care, support for families who cannot afford it?',
+        starters: ['Just €___ a month could ...', 'Your gift will ...', 'Last year, your support helped ...'] },
+      { title: 'Call to action and sign-off', words: '60', tags: ['Direct address', 'Persuasive', 'Pathos'],
+        do: 'Use imperatives and urgency to tell the reader what to do and how to do it. End with the charity’s name and slogan.',
+        feed: 'How would someone donate in the feed world? Make it quick and easy.',
+        starters: ['Don’t let ___ ...', 'Donate today. ...', '[Charity name]: [slogan]'] }
+    ]
+  },
+  b: {
+    tab: 'Task B: Recruitment campaign',
+    type: 'Recruitment campaign',
+    context: 'Scientific and technological innovation',
+    prompt: 'You live in the world of M. T. Anderson’s <em>Feed</em>. A group of teenagers has started a movement to help young people take back control of their lives from the feed. <span class="create">Create</span> the text for a recruitment campaign persuading young people to join the movement.',
+    conventions: [
+      ['Persuasive', 'Urges people to join a cause or organization, usually through direct address and imperatives.', 'Speak straight to a teenager with a feed and tell them what to do: join.'],
+      ['Visuals', 'May be wholly visual or multimodal (image plus text).', 'Describe an image that makes the feed’s control visible.'],
+      ['Slogans', 'Minimal, catchy text, with attention to typography and emphasis.', 'Create a slogan that could compete with the feed’s own advertising jingles.'],
+      ['Pathos', 'Emotional appeals such as duty, loyalty or guilt for not joining.', 'Make readers feel they owe it to themselves, their friends or the planet.'],
+      ['Card-stacking', 'Presents only the benefits of joining and leaves out any downsides.', 'Show only what members gain. Leave out what they might lose.'],
+      ['Simplification', 'Reduces a complex issue to a simple problem with a simple solution.', 'Turn the feed’s complicated hold on society into one clear enemy and one clear answer.'],
+      ['Symbolism', 'Uses connotation and symbols, including metonymy, to carry meaning.', 'Choose a symbol for your movement (a blank screen, a real tree, an open hand) and use it.']
+    ],
+    register: [
+      ['Audience', 'Teenagers who have grown up with the feed: easily distracted, used to fast, flashy advertising, and not used to thinking for themselves.'],
+      ['Purpose', 'To persuade young people to join the movement.'],
+      ['Register', 'Informal, energetic and punchy. Short sentences, imperatives and questions. You may use feed slang (“unit”, “meg”, “null”) on purpose to speak your audience’s language. Notice the irony: you are using the feed’s own advertising style against it. Use this deliberately and with control.'],
+      ['Format', 'The exam assesses your written text. Describe your image briefly in square brackets, then write the copy: name, slogan, hook, body and how to join.']
+    ],
+    stages: [
+      { title: 'Name, slogan and image', words: '25', tags: ['Slogans', 'Visuals', 'Symbolism'],
+        do: 'Name your movement. Write a short, catchy slogan. Describe your image in square brackets, including a symbol.',
+        feed: 'What symbol would stand for life beyond the feed?',
+        starters: ['[Image: ...]', 'Movement name: ___', 'Slogan: ___'] },
+      { title: 'The hook', words: '50', tags: ['Persuasive', 'Direct address'],
+        do: 'Grab attention straight away with direct address, a rhetorical question or an imperative.',
+        feed: 'Think about how the feed interrupts thoughts and fills every quiet moment with adverts.',
+        starters: ['When did you last ...?', 'Stop. Before your feed tells you ...'] },
+      { title: 'The problem, made simple', words: '70', tags: ['Simplification', 'Pathos'],
+        do: 'Name the problem clearly and simply. Give the reader one enemy to push against.',
+        feed: 'Corporations shape what teenagers want, think and say. What has the feed taken from young people in the novel?',
+        starters: ['They decide what you want before you want it.', 'Every thought you have is ...'] },
+      { title: 'Why join us', words: '90', tags: ['Card-stacking', 'Persuasive'],
+        do: 'List the benefits of joining and what members actually do. Show only the positives.',
+        feed: 'What could members gain: real conversations, their own thoughts, time outside, each other?',
+        starters: ['As a member, you will ...', 'Every week, we ...', 'Imagine ...'] },
+      { title: 'Duty and guilt', words: '60', tags: ['Pathos', 'Symbolism'],
+        do: 'Appeal to the reader’s sense of duty, or make them feel guilty for doing nothing.',
+        feed: 'Think about the dying environment, the lesions, and friends who are left behind when their feeds fail.',
+        starters: ['If we don’t ..., who will?', 'Think of ...', 'One day, someone will ask you ...'] },
+      { title: 'How to join', words: '50', tags: ['Persuasive', 'Slogans'],
+        do: 'End with clear imperatives telling the reader exactly how to join. Repeat your slogan.',
+        feed: 'How do you contact a movement that is resisting the feed? Make joining feel exciting and a little rebellious.',
+        starters: ['Join us ...', 'Meet us at ...', '[Slogan]'] }
+    ]
+  }
+};
+
+var KEY = 'feed-task3-2:';
+var MATCH = {};
+function shuffledOrder(n) {
+  var a, same;
+  do {
+    a = []; for (var i = 0; i < n; i++) a.push(i);
+    for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; }
+    same = a.filter(function (v, i) { return v === i; }).length;
+  } while (same > 0);
+  return a;
+}
+function checkMatch(k) {
+  var n = TASKS[k].conventions.length, right = 0, blank = 0;
+  for (var j = 0; j < n; j++) {
+    var sel = document.getElementById(k + '-sel' + j), row = document.getElementById(k + '-m' + j);
+    row.classList.remove('ok', 'bad');
+    if (sel.value === '') { blank++; row.querySelector('.mark').textContent = ''; continue; }
+    var ok = Number(sel.value) === j; if (ok) right++;
+    row.classList.add(ok ? 'ok' : 'bad');
+    row.querySelector('.mark').textContent = ok ? '\u2713' : '\u2717';
+  }
+  if (MATCH[k].firstScore === null && blank === 0) { MATCH[k].firstScore = right; store(k + '-quiz', right + '/' + n); }
+  var msg = right + ' out of ' + n + ' correct.';
+  if (blank) msg += ' You have ' + blank + ' left to answer.';
+  else if (right < n) msg += ' Change the ones marked \u2717 and check again.';
+  else msg = 'All ' + n + ' correct. Well done!';
+  var sc = document.getElementById(k + '-score'); sc.textContent = msg;
+  sc.className = 'mscore ' + (right === n ? 'good' : 'tryagain');
+  if (!blank) document.getElementById(k + '-show').hidden = false;
+  if (right === n) document.getElementById(k + '-apply').hidden = false;
+}
+function showAnswers(k) {
+  var n = TASKS[k].conventions.length;
+  for (var j = 0; j < n; j++) document.getElementById(k + '-sel' + j).value = String(j);
+  checkMatch(k);
+  document.getElementById(k + '-score').textContent = 'Answers shown. Read each pair carefully before you start writing.';
+}
+function resetMatch(k) {
+  var n = TASKS[k].conventions.length;
+  for (var j = 0; j < n; j++) {
+    document.getElementById(k + '-sel' + j).value = '';
+    var row = document.getElementById(k + '-m' + j); row.classList.remove('ok', 'bad'); row.querySelector('.mark').textContent = '';
+  }
+  document.getElementById(k + '-score').textContent = '';
+  document.getElementById(k + '-show').hidden = true;
+}
+function store(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(KEY + k) || ''; } catch (e) { return ''; } }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function countWords(s) { s = s.trim(); return s ? s.split(/\s+/).length : 0; }
+
+function render() {
+  var tabs = document.getElementById('tabs'), panels = document.getElementById('panels');
+  Object.keys(TASKS).forEach(function (k, i) {
+    var t = TASKS[k];
+    var b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' active' : ''); b.textContent = t.tab; b.dataset.t = k;
+    tabs.appendChild(b);
+
+    var order = shuffledOrder(t.conventions.length);
+    MATCH[k] = { order: order, firstScore: null };
+    var letters = 'ABCDEFGHIJ';
+    var opts = '<option value="">?</option>' + order.map(function (o, p) { return '<option value="' + o + '">' + letters[p] + '</option>'; }).join('');
+    var left = t.conventions.map(function (c, j) {
+      return '<div class="mrow" id="' + k + '-m' + j + '"><span class="mnum">' + (j + 1) + '</span><span class="mconv">' + c[0] + '</span>' +
+        '<select id="' + k + '-sel' + j + '" aria-label="Meaning for ' + c[0] + '">' + opts + '</select><span class="mark"></span></div>';
+    }).join('');
+    var right = order.map(function (o, p) {
+      return '<div class="mdef"><span class="mlet">' + letters[p] + '</span><span>' + t.conventions[o][1] + '</span></div>';
+    }).join('');
+    var feedRows = t.conventions.map(function (c) { return '<tr><td>' + c[0] + '</td><td>' + c[2] + '</td></tr>'; }).join('');
+    var conv = '<div class="match"><div class="mhead">Convention</div><div class="mgrid">' + left + '</div>' +
+      '<div class="mhead">What it means</div><div class="mdefs">' + right + '</div></div>' +
+      '<div class="mtools"><button onclick="checkMatch(\'' + k + '\')">Check my answers</button> ' +
+      '<button class="ghost" id="' + k + '-show" onclick="showAnswers(\'' + k + '\')" hidden>Show answers</button> ' +
+      '<button class="ghost" onclick="resetMatch(\'' + k + '\')">Try again</button>' +
+      '<span class="mscore" id="' + k + '-score"></span></div>' +
+      '<div class="feedapply" id="' + k + '-apply" hidden><h4>Now apply it: each convention in your <em>Feed</em> text</h4>' +
+      '<table class="conv"><tr><th>Convention</th><th>In your Feed text</th></tr>' + feedRows + '</table></div>';
+    var reg = t.register.map(function (r) { return '<b>' + r[0] + '</b><span>' + r[1] + '</span>'; }).join('');
+    var stages = t.stages.map(function (s, j) {
+      return '<div class="stage"><h4>' + (j + 1) + '. ' + s.title + '<span>about ' + s.words + ' words</span></h4>' +
+        '<div class="tags">' + s.tags.map(function (g) { return '<span class="tag">' + g + '</span>'; }).join('') + '</div>' +
+        '<p class="do">' + s.do + '</p>' +
+        '<p class="feed"><strong>Feed link:</strong> ' + s.feed + '</p>' +
+        '<p class="starters"><strong>Sentence starters:</strong> ' + s.starters.map(function (x) { return '<em>' + esc(x) + '</em>'; }).join(' &nbsp;|&nbsp; ') + '</p>' +
+        '<textarea id="' + k + '-s' + j + '" placeholder="Write stage ' + (j + 1) + ' here..."></textarea>' +
+        '<div class="wc"><span id="' + k + '-w' + j + '">0</span> words</div></div>';
+    }).join('');
+    var checks = t.conventions.map(function (c, j) {
+      return '<label><input type="checkbox" id="' + k + '-c' + j + '"> I have used <strong>' + c[0].toLowerCase() + '</strong>: ' + c[1].charAt(0).toLowerCase() + c[1].slice(1) + '</label>';
+    }).join('');
+
+    var sec = document.createElement('section');
+    sec.className = 'panel' + (i === 0 ? ' active' : ''); sec.id = k;
+    sec.innerHTML =
+      '<div class="timerbar"><span class="tlabel">\u23F1 45-minute timer</span>' +
+        '<span>Time remaining: <span class="timer" id="timer-' + k + '">45:00</span></span>' +
+        '<span><button onclick="startTimer(\'' + k + '\')">Start timer</button> ' +
+        '<button class="ghost" onclick="pauseTimer(\'' + k + '\')">Pause</button> ' +
+        '<button class="ghost" onclick="resetTimer(\'' + k + '\')">Reset</button></span></div>' +
+      '<div class="bar"><span class="dot"></span><strong>Task 3</strong> (30 marks)<span class="x">✕</span></div>' +
+      '<div class="sheet">Timing recommendation: <strong>35 minutes</strong><ul>' +
+        '<li>Global context – ' + t.context + '</li>' +
+        '<li>This task is assessed according to criteria B (Organizing), C (Producing text) and D (Using language).</li>' +
+        '<li>This task is worth 30 marks (B – 10 marks, C – 10 marks, D – 10 marks).</li></ul>' +
+        t.prompt + '<div class="words">(Approximately 350 words)</div></div>' +
+      '<div class="box"><h3>Conventions of a ' + t.type.toLowerCase() + '</h3>' +
+        '<p class="sub"><strong>Match the following.</strong> Choose the letter (A to ' + 'ABCDEFGHIJ'[t.conventions.length - 1] + ') of the meaning that matches each convention, then click <strong>Check my answers</strong>. When all your answers are correct, you will see how each convention applies to <em>Feed</em>.</p>' +
+        conv + '</div>' +
+      '<div class="box"><h3>Context and register</h3><div class="reg">' + reg + '</div></div>' +
+      '<div class="box"><h3>Guided writing</h3>' +
+        stages +
+        '<div class="total">Total: <span id="' + k + '-total">0</span> words (aim for approximately 350)</div></div>' +
+      '<div class="box check"><h3>Conventions checklist</h3><p class="sub">Tick each convention only if it is really in your writing.</p>' + checks + '</div>' +
+      '<div class="box"><div class="tools"><span>Finished? Download your work, then upload it to Toddle.</span>' +
+        '<button class="pdf" onclick="downloadPDF(\'' + k + '\')">Download as PDF</button></div></div>';
+    panels.appendChild(sec);
+
+    t.stages.forEach(function (s, j) {
+      var ta = document.getElementById(k + '-s' + j);
+      ta.value = load(k + '-s' + j);
+      ta.addEventListener('input', function () { store(k + '-s' + j, ta.value); updateCounts(k); });
+    });
+    t.conventions.forEach(function (c, j) {
+      var cb = document.getElementById(k + '-c' + j);
+      cb.checked = load(k + '-c' + j) === '1';
+      cb.addEventListener('change', function () { store(k + '-c' + j, cb.checked ? '1' : ''); });
+    });
+    updateCounts(k);
+  });
+
+  document.querySelectorAll('.tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.t).classList.add('active');
+    });
+  });
+
+  var nameEl = document.getElementById('student-name');
+  nameEl.value = load('name');
+  nameEl.addEventListener('input', function () { store('name', nameEl.value); nameEl.classList.remove('missing'); });
+}
+
+function updateCounts(k) {
+  var total = 0;
+  TASKS[k].stages.forEach(function (s, j) {
+    var n = countWords(document.getElementById(k + '-s' + j).value);
+    document.getElementById(k + '-w' + j).textContent = n; total += n;
+  });
+  document.getElementById(k + '-total').textContent = total;
+  return total;
+}
+
+var timers = {}, remaining = { a: 2700, b: 2700 };
+function show(k) {
+  var s = remaining[k], el = document.getElementById('timer-' + k);
+  el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  el.classList.toggle('low', s <= 300);
+}
+function startTimer(k) {
+  if (timers[k]) return;
+  timers[k] = setInterval(function () {
+    if (remaining[k] > 0) { remaining[k]--; show(k); } else { clearInterval(timers[k]); timers[k] = null; }
+  }, 1000);
+}
+function pauseTimer(k) { clearInterval(timers[k]); timers[k] = null; }
+function resetTimer(k) { clearInterval(timers[k]); timers[k] = null; remaining[k] = 2700; show(k); }
+
+function downloadPDF(k) {
+  var t = TASKS[k];
+  var nameEl = document.getElementById('student-name');
+  var name = nameEl.value.trim();
+  if (!name) { nameEl.classList.add('missing'); nameEl.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+  var parts = t.stages.map(function (s, j) { return { title: (j + 1) + '. ' + s.title, text: document.getElementById(k + '-s' + j).value }; });
+  if (!parts.some(function (p) { return p.text.trim(); })) { document.getElementById(k + '-s0').focus(); return; }
+
+  var words = updateCounts(k);
+  var ticked = t.conventions.filter(function (c, j) { return document.getElementById(k + '-c' + j).checked; }).map(function (c) { return c[0]; });
+  var used = 2700 - remaining[k];
+  var timeUsed = used ? Math.floor(used / 60) + ' min ' + (used % 60) + ' sec' : 'timer not used';
+  var date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  var tmp = document.createElement('div'); tmp.innerHTML = t.prompt;
+  var prompt = tmp.textContent.replace(/\s+/g, ' ').trim() + ' (Approximately 350 words)';
+  var fileName = (name.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'Student') + '_Feed_Task3_' + t.type.replace(/\s+/g, '_') + '.pdf';
+  var meta = date + '  |  ' + t.type + '  |  ' + words + ' words  |  Time used: ' + timeUsed;
+  var convLine = 'Conventions ticked (' + ticked.length + '/' + t.conventions.length + '): ' + (ticked.join(', ') || 'none') +
+    '  |  Matching activity, first check: ' + (load(k + '-quiz') || 'not completed');
+
+  if (window.jspdf && window.jspdf.jsPDF) {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var L = 20, W = 170, y = 20;
+    function line(str, size, style, color) {
+      doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size); doc.setTextColor(color);
+      doc.splitTextToSize(str, W).forEach(function (ln) {
+        if (y > 277) { doc.addPage(); y = 20; }
+        doc.text(ln, L, y); y += size * 0.5;
+      });
+    }
+    function rule() { y += 2; doc.setDrawColor(180); doc.line(L, y, L + W, y); y += 7; }
+    line('MYP eAssessment Practice: Task 3 (Feed)', 15, 'bold', 20); y += 2;
+    line('Name: ' + name, 11, 'bold', 30);
+    line(meta, 10, 'normal', 80);
+    line('Global context: ' + t.context, 10, 'normal', 80);
+    line(convLine, 10, 'normal', 80);
+    rule();
+    line('Task', 11, 'bold', 40);
+    line(prompt, 10.5, 'italic', 60);
+    rule();
+    line('Response', 11, 'bold', 40); y += 2;
+    parts.forEach(function (p) {
+      if (y > 265) { doc.addPage(); y = 20; }
+      line(p.title, 9.5, 'bold', 110);
+      if (!p.text.trim()) { line('(not completed)', 11, 'italic', 140); }
+      else p.text.replace(/\r/g, '').split('\n').forEach(function (para) {
+        if (!para.trim()) { y += 3; return; }
+        line(para, 11.5, 'normal', 20);
+      });
+      y += 4;
+    });
+    doc.save(fileName);
+  } else {
+    var w = window.open('', '_blank');
+    var body = parts.map(function (p) {
+      return '<p class="s">' + esc(p.title) + '</p><pre>' + (esc(p.text) || '<i>(not completed)</i>') + '</pre>';
+    }).join('');
+    w.document.write('<html><head><title>' + esc(fileName.replace('.pdf', '')) + '</title><style>body{font-family:Arial,sans-serif;margin:40px;line-height:1.6;color:#222}.m{color:#666;font-size:13px}.p{font-style:italic;color:#555}.s{font-size:12px;font-weight:bold;color:#777;margin:18px 0 2px}pre{white-space:pre-wrap;font-family:inherit;font-size:15px;margin:0}</style></head><body>' +
+      '<h2>MYP eAssessment Practice: Task 3 (Feed)</h2><p><b>Name:</b> ' + esc(name) + '</p><p class="m">' + esc(meta) + '<br>Global context: ' + esc(t.context) + '<br>' + esc(convLine) + '</p><hr><p class="p">' + esc(prompt) + '</p><hr>' + body + '</body></html>');
+    w.document.close(); w.focus(); w.print();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
