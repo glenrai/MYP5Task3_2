@@ -326,8 +326,10 @@ function render() {
     MATCH[k] = { order: order, firstScore: null };
     var letters = 'ABCDEFGHIJ';
     var opts = '<option value="">?</option>' + order.map(function (o, p) { return '<option value="' + o + '">' + letters[p] + '</option>'; }).join('');
-    var left = t.conventions.map(function (c, j) {
-      return '<div class="mrow" id="' + k + '-m' + j + '"><span class="mnum">' + (j + 1) + '</span><span class="mconv">' + c[0] + '</span>' +
+    var leftOrder = shuffledOrder(t.conventions.length);
+    var left = leftOrder.map(function (j, pos) {
+      var c = t.conventions[j];
+      return '<div class="mrow" id="' + k + '-m' + j + '"><span class="mnum">' + (pos + 1) + '</span><span class="mconv">' + c[0] + '</span>' +
         '<select id="' + k + '-sel' + j + '" aria-label="Meaning for ' + c[0] + '">' + opts + '</select><span class="mark"></span></div>';
     }).join('');
     var right = order.map(function (o, p) {
